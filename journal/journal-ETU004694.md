@@ -12,11 +12,15 @@
 |---|---|---|---|---|
 | 2026-12-18 | T1 : création de la route POST `/reserver` dans `public/index.php`. Récupération des données du formulaire et insertion d'une réservation dans SQLite avec une requête préparée. | À compléter avec le hash du commit T1 | Vérification de l'affichage de la page d'accueil (HTTP 200), envoi du formulaire (HTTP 200) et vérification de l'insertion dans la base SQLite. | À compléter après relecture par mon binôme. |
 
+| 3|2026-12-18|T2 : ajout des validations R1 et R2 dans public/index.php. Vérification du nom du client, du nombre de couverts, du menu et des dates avant l'enregistrement.|À compléter après les tests R1 et R2.|À compléter après relecture par mon binôme|
+
 ## Difficultés rencontrées
 
 - Au début, j'avais du mal à comprendre comment relier le formulaire à la base de données avec la route POST.
 - J'ai appris à récupérer les valeurs envoyées par le formulaire avec `$_POST`.
 - J'ai également compris l'intérêt de `prepare()` et `execute()` pour insérer les données dans SQLite sans mettre directement les variables dans la requête SQL.
+
+Pour T2, j'ai rencontré une difficulté avec l'ordre des instructions. Au début, l'insertion SQL était exécutée avant les validations. J'ai compris qu'il faut d'abord vérifier les données et enregistrer la réservation seulement si elles sont correctes.
 
 ## Apprentissages
 
@@ -25,3 +29,5 @@ J'ai compris comment fonctionne une réservation depuis le formulaire jusqu'à s
 J'ai appris à créer une route POST avec Flight, à récupérer les informations saisies et à utiliser une requête préparée PDO.
 
 J'ai aussi compris qu'il faut vérifier les données avant de les enregistrer pour éviter d'avoir des réservations incorrectes.
+
+Je sais expliquer le rôle de trim(), filter_var(), checkdate() et DateTimeImmutable() dans les vérifications que j'ai ajoutées.
