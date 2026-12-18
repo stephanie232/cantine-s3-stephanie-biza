@@ -14,9 +14,8 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
+| 2026-12-18 | T3 : R3 et R4 (`src/Disponibilite.php`) | [hash T3] | N1-15 à N1-24 (script `bin/essai-t3.php`) ; navigateur : [à compléter après la fusion] | [À compléter : A relit mon code, remarque] |
+| 2026-12-18 | T3 : script d'essai | [hash essai] | N1-15 à N1-24 | idem |
 
 ## Difficultés rencontrées
 
