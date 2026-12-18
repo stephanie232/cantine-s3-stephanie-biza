@@ -23,5 +23,48 @@ Flight::route('GET /', function () {
 });
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
+//Route pour rnregistrer une reservation .
+Flight::route('POST /reserver', function() {
+    $pdo = Database::connexion();
+
+    //1-REcuperer les données du formulaire
+    $client =$_POST['client'] ?? '';
+    $menu =$_POST['menu'] ?? '';
+    $couverts =$_POST['couverts'] ?? '';
+    $dateDebut =$_POST['date_debut'] ?? '';
+    $dateFin =$_POST['date_fin'] ?? '';
+    $dateJour =$_POST['date_jour'] ?? '';
+
+    //2-requete sql
+    $sql ='INSERT INTO reservations 
+                    (client,menu,couverts,date_debut,date_fin,montant, statut,date_reservation,date_annulation,remboursement)
+                    VALUES
+                    (:client, :menu, :couverts, :date_debut, :date_fin,0, :statut, :date_reservation, NULL, 0)';
+    $stmt = $pdo->prepare($sql);
+
+    //3 execution de la requete avec les données
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
+        ':statut' => 'confirmee',
+        ':date_reservation' => $dateJour,
+    ]);
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+
+        'message' => 'Réservation enregistrée avec succès !',
+        'type' => 'succes',
+        'saisie' => [],
+        'dateJour' => $dateJour,
+    ]);
+
+
+});
 
 Flight::start();
