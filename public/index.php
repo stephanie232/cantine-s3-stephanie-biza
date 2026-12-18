@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -35,11 +36,43 @@ Flight::route('POST /reserver', function() {
     $dateFin =$_POST['date_fin'] ?? '';
     $dateJour =$_POST['date_jour'] ?? '';
 
-    //2-requete sql
-    $sql ='INSERT INTO reservations 
-                    (client,menu,couverts,date_debut,date_fin,montant, statut,date_reservation,date_annulation,remboursement)
-                    VALUES
-                    (:client, :menu, :couverts, :date_debut, :date_fin,0, :statut, :date_reservation, NULL, 0)';
+     // 3. R3 : vérifier le délai de préparation
+    $erreur = Disponibilite::verifierDelai($dateJour, $dateDebut);
+
+    // 4. R4 : vérifier la disponibilité
+    // On vérifie R4 seulement si R3 n'a pas détecté d'erreur.
+    if ($erreur === null) {
+        $erreur = Disponibilite::verifierDisponibilite(
+            $pdo,
+            $dateDebut,
+            $dateFin,
+            (int) $couverts
+        );
+    }
+
+    // 5. Si une règle refuse la réservation, ne rien enregistrer.
+    if ($erreur !== null) {
+
+        Flight::render('accueil', [
+            'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+            'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+            'message' => $erreur,
+            'type' => 'erreur',
+            'saisie' => $_POST,
+            'dateJour' => $dateJour,
+        ]);
+
+        return;
+    }
+
+    // 6. Enregistrer la réservation si toutes les règles sont respectées.
+    $sql = 'INSERT INTO reservations
+        (client, menu, couverts, date_debut, date_fin, montant,
+         statut, date_reservation, date_annulation, remboursement)
+        VALUES
+        (:client, :menu, :couverts, :date_debut, :date_fin, 0,
+         :statut, :date_reservation, NULL, 0)';
+
     $stmt = $pdo->prepare($sql);
 
     //3 execution de la requete avec les données
